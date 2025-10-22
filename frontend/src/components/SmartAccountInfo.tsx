@@ -267,7 +267,7 @@ export function SmartAccountInfo() {
   }
 
   return (
-    <div className="p-6 rounded shadow-lg" style={{ backgroundColor: 'var(--card-background)', border: '2px solid var(--border-color)' }}>
+    <div className="p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'var(--card-background)', border: '2px solid var(--border-color)' }}>
       <h3 className="heading-2 mb-4" style={{ color: 'var(--text-primary)' }}>
         Your Smart Account
       </h3>
@@ -286,7 +286,7 @@ export function SmartAccountInfo() {
           <button
             onClick={handleInit}
             disabled={isCreating || !supportedChainId}
-            className={`h-10 px-4 button-text flex items-center justify-center rounded transition-colors ${
+            className={`h-10 px-4 button-text flex items-center justify-center rounded-lg transition-colors ${
               isCreating || !supportedChainId
                 ? 'bg-button-inactive text-gray-800 cursor-not-allowed'
                 : 'bg-button-primary text-white hover:opacity-90'
@@ -351,10 +351,15 @@ export function SmartAccountInfo() {
 
           {!isDeployed && (
             <div className="space-y-3 mb-4">
+              <div className="mb-3 p-3 bg-yellow-900/20 border border-yellow-500 rounded-lg">
+                <p className="bodyTextSize text-center font-bold" style={{ color: '#fbbf24' }}>
+                  ⚠️ Please Deploy Smart Account to Use ZenoStake!
+                </p>
+              </div>
               <button
                 onClick={handleDeploy}
                 disabled={isDeploying}
-                className={`w-full h-10 px-4 text-[16px] font-semibold flex items-center justify-center rounded transition-colors ${
+                className={`w-full h-10 px-4 text-[16px] font-semibold flex items-center justify-center rounded-lg transition-colors ${
                   isDeploying
                     ? 'bg-button-inactive text-gray-800 cursor-not-allowed'
                     : 'bg-button-primary text-white hover:opacity-90'
@@ -403,8 +408,8 @@ export function SmartAccountInfo() {
                      </span>
                    </div>
                  </div>
-                 <div className="w-full h-10 px-3 bg-button-inactive rounded text-gray-800 text-[16px] font-semibold flex items-center gap-2 shadow-md"
-                      style={{ border: '2px solid var(--border-color)' }}>
+                 <div className="w-full h-[42px] px-4 bg-button-inactive rounded-lg text-gray-800 text-[16px] font-semibold flex items-center gap-2 shadow-md"
+                      style={{ border: '1px solid var(--border-color)' }}>
                    <Image
                      src={availableTokens[0].icon}
                      alt={availableTokens[0].symbol}
@@ -430,11 +435,12 @@ export function SmartAccountInfo() {
                 <button
                   onClick={handleDeposit}
                   disabled={isDepositing || !depositAmount}
-                  className={`w-full h-10 px-4 text-[16px] font-semibold flex items-center justify-center rounded transition-colors ${
+                  className={`w-full h-[42px] px-4 text-[16px] font-semibold flex items-center justify-center rounded-lg transition-colors ${
                     isDepositing || !depositAmount
                       ? 'bg-button-inactive text-gray-800 cursor-not-allowed'
                       : 'bg-button-primary text-white hover:opacity-90'
                   }`}
+                  style={{ border: '1px solid var(--border-color)' }}
                 >
                   {isDepositing ? "Depositing..." : "Deposit"}
                 </button>

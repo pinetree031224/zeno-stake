@@ -260,8 +260,8 @@ export default function Header() {
             <div className="relative" ref={networkDropdownRef}>
               <button
                 onClick={() => setIsNetworkDropdownOpen(!isNetworkDropdownOpen)}
-                className="h-[42px] w-[185px] px-[10px] text-[16px] bg-white/90 backdrop-blur-sm rounded text-gray-800 hover:bg-white transition-all duration-200 shadow-md flex items-center gap-2"
-                style={{ border: '2px solid var(--border-color)' }}
+                className="h-[42px] w-[185px] px-[10px] text-[16px] bg-white/90 backdrop-blur-sm rounded-md text-gray-800 hover:bg-white transition-all duration-200 shadow-md flex items-center gap-2"
+                style={{ border: '1px solid var(--border-color)' }}
               >
                 <Image 
                   src={currentNetwork.icon} 
@@ -277,8 +277,8 @@ export default function Header() {
               </button>
 
               {isNetworkDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-full bg-white/95 backdrop-blur-md rounded shadow-2xl overflow-hidden z-50"
-                     style={{ border: '2px solid var(--border-color)' }}>
+                <div className="absolute right-0 mt-2 w-full bg-white/95 backdrop-blur-md rounded-md shadow-2xl overflow-hidden z-50"
+                     style={{ border: '1px solid var(--border-color)' }}>
                   {networks.map((network) => (
                     <button
                       key={network.id}
@@ -305,11 +305,12 @@ export default function Header() {
           <button
             onClick={handleFaucet}
             disabled={isFauceting}
-            className={`h-[42px] text-[16px] transition-all duration-200 font-semibold px-4 flex items-center justify-center rounded focus:outline-none shadow-md border ${
+            className={`h-[42px] text-[16px] transition-all duration-200 font-normal px-4 flex items-center justify-center rounded-md focus:outline-none shadow-md ${
               isFauceting
                 ? 'bg-button-inactive text-gray-800 cursor-not-allowed'
-                : 'text-white bg-button-primary border-button-primary/20 hover:opacity-90'
+                : 'text-white bg-button-primary hover:opacity-90'
             }`}
+            style={{ border: '1px solid var(--border-color)' }}
           >
             {isFauceting ? "Minting..." : "Claim Faucet"}
           </button>
@@ -317,7 +318,8 @@ export default function Header() {
           {!isConnected ? (
             <button
               onClick={() => connect({ connector: connectors[0] })}
-              className="h-[42px] px-6 text-[16px] bg-button-primary text-white font-semibold rounded hover:opacity-90 transition-all duration-200 shadow-md flex items-center justify-center border border-button-primary/20"
+              className="h-[42px] px-6 text-[16px] bg-button-primary text-white font-semibold rounded-md hover:opacity-90 transition-all duration-200 shadow-md flex items-center justify-center"
+              style={{ border: '1px solid var(--border-color)' }}
             >
               Connect Wallet
             </button>
@@ -325,21 +327,22 @@ export default function Header() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsWalletDropdownOpen(!isWalletDropdownOpen)}
-                className="h-[42px] px-4 text-[16px] bg-button-primary text-white rounded hover:opacity-90 transition-all duration-200 shadow-md flex items-center justify-center border border-button-primary/20"
+                className="h-[42px] px-4 text-[16px] bg-button-primary text-white rounded-md hover:opacity-90 transition-all duration-200 shadow-md flex items-center justify-center"
+                style={{ border: '1px solid var(--border-color)' }}
               >
                 <span className="font-mono text-sm font-bold">{formatAddress(displayAddress)}</span>
               </button>
               
               {isWalletDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-[180px] bg-white/95 backdrop-blur-md rounded shadow-2xl overflow-hidden z-50"
-                     style={{ border: '2px solid var(--border-color)' }}>
+                <div className="absolute right-0 mt-2 w-[180px] bg-white/95 backdrop-blur-md rounded-md shadow-2xl overflow-hidden z-50"
+                     style={{ border: '1px solid var(--border-color)' }}>
                   <div className="px-4 py-3"
                        style={{ borderBottom: '2px solid var(--border-color)' }}>
                     <div className="flex items-center justify-between">
                       <span className="text-[16px] text-gray-800 font-mono">{formatAddress(displayAddress)}</span>
                       <button
                         onClick={copyAddress}
-                        className="p-1 hover:bg-gray-200 rounded transition-colors duration-200"
+                        className="p-1 hover:bg-gray-200 rounded-md transition-colors duration-200"
                         title="Copy"
                       >
                         <svg className="w-4 h-4 text-gray-500 hover:text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -354,7 +357,7 @@ export default function Header() {
                         disconnect();
                         setIsWalletDropdownOpen(false);
                       }}
-                      className="w-full h-8 px-4 text-[16px] bg-red-500/90 hover:bg-red-600 text-white font-semibold rounded transition-all duration-200 flex items-center justify-center border border-red-500/20"
+                      className="w-full h-8 px-4 text-[16px] bg-red-500/90 hover:bg-red-600 text-white font-semibold rounded-md transition-all duration-200 flex items-center justify-center border border-red-500/20"
                     >
                       Disconnect
                     </button>
@@ -365,7 +368,8 @@ export default function Header() {
           ) : (
             <button
               onClick={() => disconnect()}
-              className="h-[42px] px-6 text-[16px] bg-red-500 text-white font-semibold rounded hover:bg-red-600 transition-all duration-200 shadow-md flex items-center justify-center border border-red-500/20"
+              className="h-[42px] px-6 text-[16px] bg-red-500 text-white font-semibold rounded-md hover:bg-red-600 transition-all duration-200 shadow-md flex items-center justify-center"
+              style={{ border: '1px solid var(--border-color)' }}
             >
               Disconnect
             </button>
@@ -380,7 +384,7 @@ export default function Header() {
           onClick={() => setFaucetTxHash("")}
         >
           <div 
-            className="w-60 p-4 bg-green-100 border border-green-400 rounded-lg text-center shadow-lg"
+            className="w-60 p-4 bg-green-100 border border-green-400 rounded-md-lg text-center shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-[16px] font-semibold text-green-800">Faucet successful!</p>
