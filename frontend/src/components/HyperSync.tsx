@@ -140,13 +140,8 @@ export default function HyperSync() {
     // Convert from wei to ether using viem's formatEther
     const etherAmount = parseFloat(formatEther(BigInt(amount)));
     
-    if (etherAmount >= 1000000) {
-      return `${(etherAmount / 1000000).toFixed(2)}M`;
-    } else if (etherAmount >= 1000) {
-      return `${(etherAmount / 1000).toFixed(2)}K`;
-    } else {
-      return etherAmount.toFixed(2);
-    }
+    // Always show full number with 2 decimal places
+    return etherAmount.toFixed(2);
   };
 
   const formatTimestamp = (timestamp: string) => {
@@ -250,7 +245,7 @@ export default function HyperSync() {
                 </div>
                 <div className="text-right">
                   <p className="text-white font-semibold">{formatAmount(event.amount)} ZENO</p>
-                  <p className="text-gray-400 text-sm">Token: {formatAddress(event.token)}</p>
+                  <p className="text-gray-400 text-sm">ZenoToken</p>
                 </div>
               </div>
             ))}

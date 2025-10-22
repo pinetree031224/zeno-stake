@@ -20,6 +20,7 @@ export function SmartAccountInfo() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [isDeployed, setIsDeployed] = useState(false);
   const [deployTxHash, setDeployTxHash] = useState("");
+  const [showDeployAlert, setShowDeployAlert] = useState(false);
   const [currentChainId, setCurrentChainId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   
@@ -27,6 +28,7 @@ export function SmartAccountInfo() {
   const [depositAmount, setDepositAmount] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
   const [depositTxHash, setDepositTxHash] = useState("");
+  const [showDepositAlert, setShowDepositAlert] = useState(false);
   const depositAlertRef = useRef<HTMLDivElement>(null);
   
   // EOA Balance state
@@ -42,6 +44,28 @@ export function SmartAccountInfo() {
     }
   ];
 
+
+  // Auto-hide deploy alert after 5 seconds
+  useEffect(() => {
+    if (showDeployAlert) {
+      const timer = setTimeout(() => {
+        setShowDeployAlert(false);
+        setDeployTxHash("");
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showDeployAlert]);
+
+  // Auto-hide deposit alert after 5 seconds
+  useEffect(() => {
+    if (showDepositAlert) {
+      const timer = setTimeout(() => {
+        setShowDepositAlert(false);
+        setDepositTxHash("");
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showDepositAlert]);
 
   // Close deposit alert when clicking outside
   useEffect(() => {
@@ -145,6 +169,7 @@ export function SmartAccountInfo() {
       } else {
         setIsDeployed(true);
         setDeployTxHash(result.txHash || "");
+        setShowDeployAlert(true);
       }
     } catch (err: unknown) {
       const error = err as Error;
@@ -201,6 +226,7 @@ export function SmartAccountInfo() {
       });
 
       setDepositTxHash(hash);
+      setShowDepositAlert(true);
 
       // Wait for transaction
       await publicClient.waitForTransactionReceipt({
@@ -302,7 +328,22 @@ export function SmartAccountInfo() {
             <div className="flex items-center justify-between">
               <span className="bodyTextSize" style={{ color: 'var(--text-primary)' }}>Status:</span>
               <div className="flex items-center gap-2">
-                <span className="bodyTextSize" style={{ color: 'var(--text-primary)' }}>Deployed</span>
+                {isDeployed ? (
+                  <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                    <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                ) : (
+                  <div className="w-4 h-4 bg-red-500 rounded-full flex items-center justify-center">
+                    <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                )}
+                <span className="bodyTextSize" style={{ color: 'var(--text-primary)' }}>
+                  {isDeployed ? 'Deployed' : 'Not Deployed'}
+                </span>
               </div>
             </div>
           </div>
@@ -310,9 +351,6 @@ export function SmartAccountInfo() {
 
           {!isDeployed && (
             <div className="space-y-3 mb-4">
-              <p className="text-gray-800 text-[16px]">
-                <strong>Step 2:</strong> Deploy Smart Account to {getChainName(currentChainId)}
-              </p>
               <button
                 onClick={handleDeploy}
                 disabled={isDeploying}
@@ -324,27 +362,34 @@ export function SmartAccountInfo() {
               >
                 {isDeploying ? "Deploying..." : "Deploy Smart Account"}
               </button>
-              <p className="text-xs text-gray-800 opacity-60">
-                💡 Deployed via standard transaction. EOA wallet pays gas.
-              </p>
             </div>
           )}
 
-          {isDeployed && deployTxHash && (
-            <div className="mb-4">
-              <a
-                href={`${getExplorerUrl(currentChainId)}/tx/${deployTxHash}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-400 hover:text-blue-300 underline text-[16px]"
+          {showDeployAlert && deployTxHash && (
+            <div 
+              className="fixed inset-0 z-50 flex items-end justify-end p-6"
+              onClick={() => setDeployTxHash("")}
+            >
+              <div 
+                className="w-60 p-4 bg-green-100 border border-green-400 rounded-lg text-center shadow-lg"
+                onClick={(e) => e.stopPropagation()}
               >
-                View Transaction →
-              </a>
+                <p className="text-[16px] font-semibold text-green-800">Deploy successful!</p>
+                <a
+                  href={`${getExplorerUrl(currentChainId)}/tx/${deployTxHash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-green-700 hover:text-green-800 hover:underline mt-2 inline-block"
+                >
+                  View Transaction →
+                </a>
+              </div>
             </div>
           )}
 
-          {/* Deposit to Smart Account */}
-          <div className="mt-6 pt-6" style={{ borderTop: '2px solid var(--border-color)' }}>
+          {/* Deposit to Smart Account - Only show when deployed */}
+          {isDeployed && (
+            <div className="mt-6 pt-6" style={{ borderTop: '2px solid var(--border-color)' }}>
             
             {/* Row: Token with input and Deposit */}
             <div className="grid grid-cols-2 gap-3 mb-3">
@@ -353,9 +398,6 @@ export function SmartAccountInfo() {
                  <div className="flex justify-between items-center mb-2">
                    <label className="text-sm text-gray-400">Token</label>
                    <div className="flex items-center gap-2">
-                     <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                     </svg>
                      <span className="text-xs text-gray-500 font-bold">
                        {parseFloat(eoaBalance).toFixed(2)}
                      </span>
@@ -371,9 +413,6 @@ export function SmartAccountInfo() {
                      className="w-5 h-5"
                    />
                    <span>{availableTokens[0].symbol}</span>
-                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                   </svg>
                    <div className="flex-1 flex justify-end">
                      <input
                        type="number"
@@ -403,20 +442,29 @@ export function SmartAccountInfo() {
             </div>
 
             {/* Transaction Hash */}
-            {depositTxHash && (
-              <div ref={depositAlertRef} className="p-3 bg-green-900/20 border border-green-500 rounded text-center">
-                <p className="text-[16px] text-black">Deposit successful!</p>
-                <a
-                  href={`${getExplorerUrl(currentChainId)}/tx/${depositTxHash}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-gray-600 hover:text-gray-700 underline mt-2 inline-block"
+            {showDepositAlert && depositTxHash && (
+              <div 
+                className="fixed inset-0 z-50 flex items-end justify-end p-6"
+                onClick={() => setDepositTxHash("")}
+              >
+                <div 
+                  className="w-60 p-4 bg-green-100 border border-green-400 rounded-lg text-center shadow-lg"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  View Transaction →
-                </a>
+                  <p className="text-[16px] font-semibold text-green-800">Deposit successful!</p>
+                  <a
+                    href={`${getExplorerUrl(currentChainId)}/tx/${depositTxHash}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-green-700 hover:text-green-800 hover:underline mt-2 inline-block"
+                  >
+                    View Transaction →
+                  </a>
+                </div>
               </div>
             )}
           </div>
+          )}
 
           {error && (
             <div className="mt-3 p-3 bg-red-900/20 border border-red-500 rounded">

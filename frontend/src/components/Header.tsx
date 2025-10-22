@@ -6,6 +6,8 @@ import { formatAddress, getExplorerUrl } from "@/lib/utils";
 import { ABIs, getZenoTokenAddress, getZenoHubAddress } from "@/abi/contracts";
 import { createMetaMaskSmartAccount } from "@/config/smartAccount";
 import { encodeFunctionData, parseEther } from "viem";
+import { sepolia } from "wagmi/chains";
+import { monadTestnet } from "@/config/wagmi";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,6 +19,7 @@ export default function Header() {
   const [isNetworkDropdownOpen, setIsNetworkDropdownOpen] = useState(false);
   const [isFauceting, setIsFauceting] = useState(false);
   const [faucetTxHash, setFaucetTxHash] = useState("");
+  const [showFaucetAlert, setShowFaucetAlert] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const networkDropdownRef = useRef<HTMLDivElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -52,6 +55,17 @@ export default function Header() {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isWalletDropdownOpen, isNetworkDropdownOpen]);
+
+  // Auto-hide faucet alert after 5 seconds
+  useEffect(() => {
+    if (showFaucetAlert) {
+      const timer = setTimeout(() => {
+        setShowFaucetAlert(false);
+        setFaucetTxHash("");
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showFaucetAlert]);
 
   // Close alert when clicking outside
   useEffect(() => {
@@ -217,6 +231,7 @@ export default function Header() {
 
       if (txHash) {
         setFaucetTxHash(txHash);
+        setShowFaucetAlert(true);
       } else {
         console.error("Failed to fetch transaction hash");
       }
@@ -359,15 +374,21 @@ export default function Header() {
       </div>
       
       {/* Faucet Success Alert */}
-      {faucetTxHash && (
-        <div ref={alertRef} className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 w-96">
-          <div className="p-3 bg-green-900/20 border border-green-500 rounded text-center">
-            <p className="text-[16px] text-black">Faucet successful!</p>
+      {showFaucetAlert && faucetTxHash && (
+        <div 
+          className="fixed inset-0 z-50 flex items-end justify-end p-6"
+          onClick={() => setFaucetTxHash("")}
+        >
+          <div 
+            className="w-60 p-4 bg-green-100 border border-green-400 rounded-lg text-center shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[16px] font-semibold text-green-800">Faucet successful!</p>
             <a
               href={`${getExplorerUrl(displayChainId)}/tx/${faucetTxHash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-gray-600 hover:text-gray-700 underline mt-2 inline-block"
+              className="text-sm text-green-700 hover:text-green-800 hover:underline mt-2 inline-block"
             >
               View Transaction →
             </a>
